@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /donate/verify
+
+Sitemap: https://ijffoundation.org/sitemap.xml

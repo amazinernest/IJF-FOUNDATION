@@ -1,215 +1,116 @@
-import React, { useState, useEffect } from 'react';
-import { PARTNER_CATEGORIES } from '../data/foundationData';
-import { Globe, GraduationCap, Building2, Landmark, Sparkles, Handshake, CheckCircle2, Send } from 'lucide-react';
+import React from 'react';
+import { motion } from 'framer-motion';
+import { useSEO } from '../lib/seo';
+import { NAMED_COLLABORATORS, PARTNER_CATEGORIES, PARTNERSHIP_OPPORTUNITIES, FOUNDATION_INFO } from '../data/foundationData';
+import { PageHero } from '../components/layout/PageHero';
+import { Reveal, Stagger, rise } from '../components/ui/Reveal';
+import { SectionHeading } from '../components/ui/SectionHeading';
+import { EnquiryForm } from '../components/forms/EnquiryForm';
+import { Icon } from '../components/decor/Illustrations';
+import { Photo } from '../components/ui/Photo';
+import { Check, Mail, Phone } from 'lucide-react';
 
-export const PartnersPage: React.FC = () => {
-  const [submitted, setSubmitted] = useState(false);
-  const [formData, setFormData] = useState({
-    orgName: '',
-    contactName: '',
-    email: '',
-    phone: '',
-    category: 'Nonprofit Organisations',
-    message: ''
+const BENEFITS = [
+  'Direct reach into communities through programmes already running on the ground',
+  'Transparent reporting on how your support is used',
+  'Co-branded visibility on programmes you sponsor',
+  'Meaningful staff volunteering and mentoring opportunities',
+];
+const TONES = ['bg-sky', 'bg-sun-soft', 'bg-mint', 'bg-coral-soft'];
+
+const PartnersPage: React.FC = () => {
+  useSEO({
+    title: 'Partners',
+    description: 'Partner with the Isaac Joseph-Fagbemi Foundation. We collaborate with nonprofits, schools, companies, government agencies and development partners to reach more young people.',
   });
-
-  useEffect(() => {
-    window.scrollTo(0, 0);
-    document.title = "Partners | Isaac Joseph-Fagbemi Foundation";
-  }, []);
-
-  const getCategoryIcon = (iconName: string) => {
-    switch (iconName) {
-      case 'Globe': return <Globe className="w-6 h-6 text-coral-500" />;
-      case 'GraduationCap': return <GraduationCap className="w-6 h-6 text-amber-500" />;
-      case 'Building2': return <Building2 className="w-6 h-6 text-sky-500" />;
-      case 'Landmark': return <Landmark className="w-6 h-6 text-indigo-500" />;
-      default: return <Sparkles className="w-6 h-6 text-emerald-500" />;
-    }
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setSubmitted(true);
-  };
-
   return (
-    <main className="bg-linen-100">
-      
-      {/* Hero */}
-      <section className="bg-navy-900 text-white py-20 lg:py-28 relative overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="max-w-3xl space-y-6">
-            <span className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-coral-500/10 border border-coral-500/30 text-coral-400 text-xs font-bold uppercase tracking-wider">
-              STRATEGIC ALLIANCES
-            </span>
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white tracking-tight leading-tight">
-              Our Partners & Collaborators
-            </h1>
-            <p className="text-xl text-slate-300 leading-relaxed font-normal">
-              The Isaac Joseph-Fagbemi Foundation believes that collaboration is essential to achieving sustainable impact. Together, we amplify our reach and transform lives.
-            </p>
-          </div>
-        </div>
-      </section>
+    <>
+      <PageHero
+        crumbs={[{ label: 'Home', to: '/' }, { label: 'Partners' }]}
+        title="Collaboration Creates"
+        outline="Lasting Impact."
+        intro="No single organisation can do this alone. Partnerships let us design and deliver programmes that reach more communities."
+      />
 
-      {/* Partner Categories Grid */}
-      <section className="py-20 lg:py-28">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
-          
-          <div className="text-center max-w-3xl mx-auto space-y-3">
-            <span className="text-xs font-bold uppercase tracking-widest text-coral-600 bg-coral-50 px-3.5 py-1.5 rounded-full border border-coral-200">
-              WHO WE PARTNER WITH
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-navy-900 tracking-tight">
-              Institutional Categories
-            </h2>
-            <p className="text-base sm:text-lg text-slate-600">
-              We collaborate with institutions across sectors to design programs that reach more communities and deliver lasting results.
-            </p>
+      <section className="section bg-white" aria-labelledby="whom-title">
+        <div className="container-site grid gap-14 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
+          <div>
+            <SectionHeading id="whom-title" eyebrow="Who we work with" title="Our Partners" intro="We collaborate with organisations that share our belief in young people." />
+            <Reveal delay={0.1} className="mt-10 border border-line p-7">
+              <h3 className="font-display text-sm font-semibold uppercase tracking-[0.14em] text-coral-dark">Named collaborators</h3>
+              <ul className="mt-4 space-y-4">
+                {NAMED_COLLABORATORS.map((c) => (
+                  <li key={c.name}>
+                    <p className="font-display text-lg font-semibold text-ink">{c.name}</p>
+                    <p className="text-[0.95rem]">{c.context}</p>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-5 border-t border-line pt-4 text-sm text-ink-mute">Partner logos will be displayed here with each organisation’s permission.</p>
+            </Reveal>
           </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {PARTNER_CATEGORIES.map((cat) => (
-              <div
-                key={cat.id}
-                className="bg-white p-8 rounded-3xl border border-slate-200/80 shadow-sm hover:shadow-card-hover transition-all duration-300 group"
-              >
-                <div className="w-14 h-14 rounded-2xl bg-linen-100 flex items-center justify-center mb-6 border border-slate-200 group-hover:scale-110 transition-transform">
-                  {getCategoryIcon(cat.icon)}
-                </div>
-                <h3 className="text-xl font-bold text-navy-900 mb-3">{cat.name}</h3>
-                <p className="text-slate-600 text-sm leading-relaxed">
-                  {cat.description}
-                </p>
-              </div>
+          <Stagger as="ul" className="grid gap-px self-start border border-line bg-line sm:grid-cols-2">
+            {PARTNER_CATEGORIES.map((c, i) => (
+              <motion.li key={c.id} variants={rise} className={`bg-white p-7 ${i === PARTNER_CATEGORIES.length - 1 ? 'sm:col-span-2' : ''}`}>
+                <span className="font-display text-sm font-semibold text-ink-mute">0{i + 1}</span>
+                <h3 className="mt-3 text-[1.3rem]">{c.name}</h3>
+                <p className="mt-2 text-[0.97rem]">{c.description}</p>
+              </motion.li>
             ))}
-          </div>
-
+          </Stagger>
         </div>
       </section>
 
-      {/* Partnership Intake Form */}
-      <section className="py-20 bg-white border-t border-slate-200">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          
-          <div className="bg-linen-100 p-8 sm:p-12 rounded-3xl border border-slate-200/80 shadow-lg space-y-8">
-            <div className="text-center space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-coral-500 text-white flex items-center justify-center mx-auto">
-                <Handshake className="w-6 h-6" />
-              </div>
-              <h2 className="text-3xl font-bold text-navy-900">Partner With IJF Foundation</h2>
-              <p className="text-slate-600 text-base">
-                If your organization is interested in collaborating on youth programs, research, or CSR initiatives, please fill out the form below.
-              </p>
-            </div>
-
-            {submitted ? (
-              <div className="bg-emerald-50 border border-emerald-200 p-8 rounded-2xl text-center space-y-4">
-                <CheckCircle2 className="w-12 h-12 text-emerald-500 mx-auto" />
-                <h3 className="text-xl font-bold text-emerald-900">Partnership Request Received!</h3>
-                <p className="text-emerald-700 text-sm">
-                  Thank you for reaching out. Our partnership team will review your inquiry and respond within 2–3 business days.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setSubmitted(false)}
-                  className="px-6 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-xs uppercase tracking-wider"
-                >
-                  Submit Another Inquiry
-                </button>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-6">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                  <div>
-                    <label className="block text-xs font-bold text-navy-900 uppercase tracking-wider mb-2">
-                      Organization Name *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={formData.orgName}
-                      onChange={(e) => setFormData({ ...formData, orgName: e.target.value })}
-                      placeholder="e.g. Acme Global Foundation"
-                      className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-coral-500 focus:border-transparent text-sm bg-white"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold text-navy-900 uppercase tracking-wider mb-2">
-                      Contact Person Name *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={formData.contactName}
-                      onChange={(e) => setFormData({ ...formData, contactName: e.target.value })}
-                      placeholder="e.g. Sarah Johnson"
-                      className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-coral-500 focus:border-transparent text-sm bg-white"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                  <div>
-                    <label className="block text-xs font-bold text-navy-900 uppercase tracking-wider mb-2">
-                      Official Email *
-                    </label>
-                    <input
-                      type="email"
-                      required
-                      value={formData.email}
-                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      placeholder="e.g. partner@acme.org"
-                      className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-coral-500 focus:border-transparent text-sm bg-white"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold text-navy-900 uppercase tracking-wider mb-2">
-                      Partner Category *
-                    </label>
-                    <select
-                      value={formData.category}
-                      onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                      className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-coral-500 focus:border-transparent text-sm bg-white"
-                    >
-                      {PARTNER_CATEGORIES.map((c) => (
-                        <option key={c.id} value={c.name}>{c.name}</option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-navy-900 uppercase tracking-wider mb-2">
-                    Proposed Collaboration Details *
-                  </label>
-                  <textarea
-                    rows={4}
-                    required
-                    value={formData.message}
-                    onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                    placeholder="Describe how your organization would like to partner with IJF Foundation..."
-                    className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-coral-500 focus:border-transparent text-sm bg-white"
-                  ></textarea>
-                </div>
-
-                <button
-                  type="submit"
-                  className="w-full py-4 rounded-2xl bg-coral-500 hover:bg-coral-600 text-white font-bold text-base shadow-md transition-all flex items-center justify-center space-x-2"
-                >
-                  <Send className="w-5 h-5" />
-                  <span>Submit Partnership Proposal</span>
-                </button>
-              </form>
-            )}
-
-          </div>
-
+      <section className="section bg-mist" aria-labelledby="opps-title">
+        <div className="container-site">
+          <SectionHeading id="opps-title" align="center" title="Partnership Opportunities" intro="Organisations can partner with us in four main ways." />
+          <Stagger className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {PARTNERSHIP_OPPORTUNITIES.map((o, i) => (
+              <motion.div key={o.title} variants={rise} className={`flex min-h-[280px] flex-col p-8 ${TONES[i]}`}>
+                <Icon name={(['handshake', 'research', 'leader', 'community'] as const)[i]} className="h-20 w-20" />
+                <h3 className="mt-auto pt-8 text-[1.35rem]">{o.title}</h3>
+                <p className="mt-2 text-[0.97rem]">{o.description}</p>
+              </motion.div>
+            ))}
+          </Stagger>
         </div>
       </section>
-    </main>
+
+      <section className="section bg-white" aria-labelledby="benefits-title">
+        <div className="container-site grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
+          <Reveal className="aspect-[4/3] overflow-hidden bg-mist">
+            <Photo name="sport-13" alt="Community leaders and participants at an IJF Foundation event" sizes="(min-width:1024px) 45vw, 92vw" className="h-full" />
+          </Reveal>
+          <div>
+            <SectionHeading id="benefits-title" title="Why Partner With Us" />
+            <ul className="mt-8 space-y-4">
+              {BENEFITS.map((b) => (
+                <li key={b} className="flex items-start gap-4 text-ink">
+                  <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center bg-sun"><Check className="h-4 w-4" strokeWidth={3} aria-hidden /></span>
+                  {b}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="enquiry" className="section scroll-mt-24 bg-mist" aria-labelledby="enquiry-title">
+        <div className="container-site grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
+          <div>
+            <SectionHeading id="enquiry-title" eyebrow="Become a partner" title="Let’s Build Something Together." intro="If your organisation would like to partner with the foundation, we would love to hear from you." />
+            <ul className="mt-8 space-y-3 text-ink">
+              <li><a href={FOUNDATION_INFO.contact.phoneHref} className="inline-flex items-center gap-3 hover:text-deep"><Phone className="h-4 w-4" aria-hidden />{FOUNDATION_INFO.contact.phone}</a></li>
+              <li><a href={`mailto:${FOUNDATION_INFO.contact.email}`} className="inline-flex items-center gap-3 hover:text-deep"><Mail className="h-4 w-4" aria-hidden />{FOUNDATION_INFO.contact.email}</a></li>
+            </ul>
+          </div>
+          <Reveal className="bg-white p-6 sm:p-10">
+            <EnquiryForm kind="partner" />
+          </Reveal>
+        </div>
+      </section>
+    </>
   );
 };
+
+export default PartnersPage;

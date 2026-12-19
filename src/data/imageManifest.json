@@ -1,0 +1,125 @@
+{
+  "edu-20": {
+    "widths": [
+      480,
+      965
+    ],
+    "width": 965,
+    "height": 529
+  },
+  "edu-21": {
+    "widths": [
+      480,
+      675
+    ],
+    "width": 675,
+    "height": 448
+  },
+  "edu-4": {
+    "widths": [
+      480,
+      960
+    ],
+    "width": 960,
+    "height": 410
+  },
+  "edu-5": {
+    "widths": [
+      480,
+      1040
+    ],
+    "width": 1040,
+    "height": 520
+  },
+  "sport-13": {
+    "widths": [
+      480,
+      960
+    ],
+    "width": 960,
+    "height": 636
+  },
+  "youth-empo-1": {
+    "widths": [
+      480,
+      960,
+      1429
+    ],
+    "width": 1429,
+    "height": 662
+  },
+  "youth-empo-2": {
+    "widths": [
+      480,
+      960,
+      1440
+    ],
+    "width": 1600,
+    "height": 1063
+  },
+  "edu-1": {
+    "widths": [
+      480,
+      905
+    ],
+    "width": 905,
+    "height": 605
+  },
+  "edu-2": {
+    "widths": [
+      480,
+      1047
+    ],
+    "width": 1047,
+    "height": 696
+  },
+  "edu-9": {
+    "widths": [
+      480,
+      720
+    ],
+    "width": 720,
+    "height": 472
+  },
+  "civic-1": {
+    "widths": [
+      480,
+      877
+    ],
+    "width": 877,
+    "height": 579
+  },
+  "civic-2": {
+    "widths": [
+      480,
+      715
+    ],
+    "width": 715,
+    "height": 467
+  },
+  "sport-1": {
+    "widths": [
+      480,
+      720
+    ],
+    "width": 720,
+    "height": 485
+  },
+  "youth-acq-1": {
+    "widths": [
+      480,
+      960,
+      1241
+    ],
+    "width": 1241,
+    "height": 1241
+  },
+  "youth-emp-4": {
+    "widths": [
+      480,
+      1080
+    ],
+    "width": 1080,
+    "height": 741
+  }
+}

@@ -7,6 +7,14 @@ dist
 dist-ssr
 *.local
 
+# Environment files (keep .env.example)
+.env
+.env.*
+!.env.example
+
+# Vercel
+.vercel
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
@@ -21,3 +29,6 @@ dist-ssr
 # Scraped raw data
 scraped_data
 crawl_site.py
+
+# Test and report output
+reports/lighthouse-*.json

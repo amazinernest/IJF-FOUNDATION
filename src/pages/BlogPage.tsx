@@ -1,105 +1,102 @@
-import React, { useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { Calendar, Clock, ArrowRight, Newspaper } from 'lucide-react';
+import React, { useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { Search, X } from 'lucide-react';
+import { useSEO } from '../lib/seo';
 import { BLOG_POSTS } from '../data/foundationData';
+import { PageHero } from '../components/layout/PageHero';
+import { BlogCard } from '../components/home/BlogCard';
+import { Reveal } from '../components/ui/Reveal';
+import { cx } from '../lib/format';
 
-export const BlogPage: React.FC = () => {
-  useEffect(() => {
-    window.scrollTo(0, 0);
-    document.title = "Journal & News | Isaac Joseph-Fagbemi Foundation";
-  }, []);
+const PER_PAGE = 6;
+
+const BlogPage: React.FC = () => {
+  useSEO({ title: 'Blog', description: 'Stories, insights and updates from the IJF Foundation on youth development, education, technology and community impact.' });
+  const [params, setParams] = useSearchParams();
+  const q = params.get('q') ?? '';
+  const cat = params.get('category') ?? 'All';
+  const page = Math.max(1, Number(params.get('page') ?? 1) || 1);
+  const categories = ['All', ...Array.from(new Set(BLOG_POSTS.map((p) => p.category)))];
+
+  const update = (next: Record<string, string | null>) => {
+    const p = new URLSearchParams(params);
+    Object.entries(next).forEach(([k, v]) => (v ? p.set(k, v) : p.delete(k)));
+    setParams(p, { replace: true });
+  };
+
+  const filtered = useMemo(() => {
+    const term = q.trim().toLowerCase();
+    return BLOG_POSTS.filter((p) => (cat === 'All' || p.category === cat) && (!term || `${p.title} ${p.excerpt} ${p.content} ${p.category}`.toLowerCase().includes(term)));
+  }, [q, cat]);
+
+  const pages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
+  const current = Math.min(page, pages);
+  const visible = filtered.slice((current - 1) * PER_PAGE, current * PER_PAGE);
+  const showFeatured = current === 1 && cat === 'All' && !q && visible.length > 0;
+  const [featured, ...rest] = visible;
 
   return (
-    <main className="bg-linen-100">
-      
-      {/* Hero */}
-      <section className="bg-navy-900 text-white py-20 lg:py-28 relative overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="max-w-3xl space-y-6">
-            <span className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-coral-500/10 border border-coral-500/30 text-coral-400 text-xs font-bold uppercase tracking-wider">
-              PUBLICATIONS & INSIGHTS
-            </span>
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white tracking-tight leading-tight">
-              IJF Editorial Journal
-            </h1>
-            <p className="text-xl text-slate-300 leading-relaxed font-normal">
-              Stories of youth transformation, educational leadership, digital empowerment, and grassroots community updates.
-            </p>
+    <>
+      <PageHero crumbs={[{ label: 'Home', to: '/' }, { label: 'Blog' }]} title="News &" outline="Articles." intro="Stories, insights and updates from our programmes and the young people they serve." />
+      <section className="section bg-white" aria-label="Articles">
+        <div className="container-site">
+          <div className="flex flex-col gap-5 border-b border-line pb-8 lg:flex-row lg:items-center lg:justify-between">
+            <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1" role="group" aria-label="Filter by category">
+              {categories.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  aria-pressed={cat === c}
+                  onClick={() => update({ category: c === 'All' ? null : c, page: null })}
+                  className={cx('shrink-0 border px-4 py-2.5 font-display text-[0.95rem] font-semibold transition-colors', cat === c ? 'border-deep bg-deep text-white' : 'border-line text-ink hover:border-deep')}
+                >
+                  {c}
+                </button>
+              ))}
+            </div>
+            <form role="search" onSubmit={(e) => e.preventDefault()} className="relative w-full lg:w-[340px]">
+              <label htmlFor="blog-search" className="sr-only">Search articles</label>
+              <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-mute" aria-hidden />
+              <input id="blog-search" type="search" placeholder="Search articles" value={q} onChange={(e) => update({ q: e.target.value || null, page: null })} className="field pl-11 pr-11" />
+              {q && (
+                <button type="button" onClick={() => update({ q: null })} aria-label="Clear search" className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-ink-mute hover:text-ink">
+                  <X className="h-4 w-4" />
+                </button>
+              )}
+            </form>
           </div>
+
+          <p className="sr-only" role="status" aria-live="polite">{filtered.length} articles found</p>
+
+          {filtered.length === 0 ? (
+            <div className="py-20 text-center">
+              <h2 className="text-2xl">No articles match your search.</h2>
+              <button type="button" onClick={() => update({ q: null, category: null })} className="mt-4 font-display font-semibold text-deep underline underline-offset-4">Clear filters</button>
+            </div>
+          ) : (
+            <div className="mt-12 grid gap-6 lg:grid-cols-2">
+              {showFeatured && (
+                <Reveal className="lg:row-span-2"><BlogCard post={featured} layout="featured" headingLevel="h2" /></Reveal>
+              )}
+              {(showFeatured ? rest : visible).map((p, i) => (
+                <Reveal key={p.id} delay={i * 0.06}><BlogCard post={p} headingLevel="h2" /></Reveal>
+              ))}
+            </div>
+          )}
+
+          {pages > 1 && (
+            <nav aria-label="Pagination" className="mt-14 flex justify-center gap-2">
+              {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
+                <button key={n} type="button" aria-current={n === current ? 'page' : undefined} onClick={() => { update({ page: n === 1 ? null : String(n) }); window.scrollTo({ top: 0 }); }} className={cx('grid h-12 w-12 place-items-center border font-display font-semibold', n === current ? 'border-deep bg-deep text-white' : 'border-line hover:border-deep')}>
+                  {n}
+                </button>
+              ))}
+            </nav>
+          )}
         </div>
       </section>
-
-      {/* Main Blog Grid */}
-      <section className="py-20 lg:py-28">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-          
-          <div className="flex items-center justify-between pb-6 border-b border-slate-200">
-            <h2 className="text-2xl font-bold text-navy-900 flex items-center">
-              <Newspaper className="w-5 h-5 text-coral-500 mr-2" />
-              Latest Articles
-            </h2>
-            <span className="text-sm font-semibold text-slate-500">
-              {BLOG_POSTS.length} Published Stories
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {BLOG_POSTS.map((post) => (
-              <article
-                key={post.id}
-                className="bg-white rounded-3xl overflow-hidden border border-slate-200/80 shadow-sm hover:shadow-card-hover transition-all duration-300 flex flex-col group transform hover:-translate-y-1"
-              >
-                <div className="relative h-56 overflow-hidden bg-navy-900">
-                  <img
-                    src={post.image}
-                    alt={post.imageAlt}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <div className="absolute top-4 left-4 bg-navy-900/90 text-amber-400 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
-                    {post.category}
-                  </div>
-                </div>
-
-                <div className="p-7 flex-1 flex flex-col justify-between space-y-4">
-                  <div className="space-y-3">
-                    <div className="flex items-center space-x-4 text-xs text-slate-500 font-medium">
-                      <span className="flex items-center">
-                        <Calendar className="w-3.5 h-3.5 mr-1 text-coral-500" />
-                        {post.date}
-                      </span>
-                      <span className="flex items-center">
-                        <Clock className="w-3.5 h-3.5 mr-1 text-amber-500" />
-                        {post.readTime}
-                      </span>
-                    </div>
-
-                    <h3 className="text-xl font-bold text-navy-900 group-hover:text-coral-500 transition-colors leading-snug">
-                      {post.title}
-                    </h3>
-
-                    <p className="text-sm text-slate-600 line-clamp-3 leading-relaxed">
-                      {post.excerpt}
-                    </p>
-                  </div>
-
-                  <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
-                    <Link
-                      to={`/blog/${post.slug}`}
-                      className="inline-flex items-center text-sm font-bold text-navy-900 group-hover:text-coral-500 transition-colors"
-                    >
-                      <span>Read Article</span>
-                      <ArrowRight className="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" />
-                    </Link>
-                    <span className="text-xs text-slate-400 font-medium">{post.author.name}</span>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
-
-        </div>
-      </section>
-
-    </main>
+    </>
   );
 };
+
+export default BlogPage;

@@ -1,228 +1,158 @@
-import React, { useEffect } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, CheckCircle2, Users, Target, Award, ArrowRight, Heart } from 'lucide-react';
-import { PROGRAMS } from '../data/foundationData';
+import React from 'react';
+import { useParams } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { Check, CalendarDays, MapPin } from 'lucide-react';
+import { useSEO } from '../lib/seo';
+import { ACTIVITIES, PROGRAMS, SITE_URL, FOUNDATION_INFO } from '../data/foundationData';
+import { PageHero } from '../components/layout/PageHero';
+import { Photo } from '../components/ui/Photo';
+import { ImageReveal, Reveal, Stagger, rise } from '../components/ui/Reveal';
+import { Button } from '../components/ui/Button';
+import { Icon } from '../components/decor/Illustrations';
+import { Gallery } from '../components/ui/FlyerGallery';
+import { ProgrammeTile, TONE } from '../components/home/ProgrammeTile';
+import { DonateBanner } from '../components/home/DonateBanner';
+import NotFoundPage from './NotFoundPage';
 
-export const ProgramDetailPage: React.FC = () => {
-  const { slug } = useParams<{ slug: string }>();
-  const navigate = useNavigate();
+const List: React.FC<{ title: string; items: string[]; tone: string }> = ({ title, items, tone }) => (
+  <Reveal className={`h-full p-8 sm:p-10 ${tone}`}>
+    <h2 className="text-[1.55rem]">{title}</h2>
+    <ul className="mt-6 space-y-4">
+      {items.map((i) => (
+        <li key={i} className="flex items-start gap-3 text-ink">
+          <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center bg-white"><Check className="h-4 w-4" strokeWidth={3} aria-hidden /></span>
+          {i}
+        </li>
+      ))}
+    </ul>
+  </Reveal>
+);
 
+const ProgramDetailPage: React.FC = () => {
+  const { slug } = useParams();
   const program = PROGRAMS.find((p) => p.slug === slug);
+  useSEO(
+    program
+      ? {
+          title: program.title,
+          description: program.tagline,
+          image: `/images/opt/${program.image}-480.jpg`,
+          jsonLd: {
+            '@type': 'Service',
+            name: program.title,
+            description: program.description,
+            provider: { '@type': 'NGO', name: FOUNDATION_INFO.name, url: SITE_URL },
+            areaServed: 'Nigeria',
+          },
+        }
+      : { title: 'Programme not found', description: 'This programme could not be found.', noindex: true },
+  );
+  if (!program) return <NotFoundPage embedded />;
 
-  useEffect(() => {
-    window.scrollTo(0, 0);
-    if (program) {
-      document.title = `${program.title} | IJF Foundation Program`;
-    }
-  }, [slug, program]);
-
-  if (!program) {
-    return (
-      <div className="min-h-[60vh] flex flex-col items-center justify-center p-8 text-center bg-linen-100">
-        <h2 className="text-2xl font-bold text-navy-900 mb-4">Program Not Found</h2>
-        <p className="text-slate-600 mb-6">The requested program route does not exist.</p>
-        <Link to="/programs" className="px-6 py-3 rounded-xl bg-coral-500 text-white font-bold text-sm">
-          Return to All Programs
-        </Link>
-      </div>
-    );
-  }
-
-  const relatedPrograms = PROGRAMS.filter((p) => p.slug !== program.slug).slice(0, 3);
+  const activities = ACTIVITIES.filter((a) => program.activityIds.includes(a.id));
+  const flyers = activities.filter((a) => a.flyer).map((a) => ({ image: a.flyer!, alt: a.flyerAlt!, caption: `${a.title} — ${a.dateLabel}` }));
+  const related = PROGRAMS.filter((p) => p.slug !== program.slug).slice(0, 3);
 
   return (
-    <main className="bg-linen-100">
-      
-      {/* Program Hero */}
-      <section className="bg-navy-900 text-white py-16 lg:py-24 relative overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          
-          <div className="mb-6">
-            <Link
-              to="/programs"
-              className="inline-flex items-center text-xs font-bold text-amber-400 hover:text-amber-300 transition-colors uppercase tracking-wider"
-            >
-              <ArrowLeft className="w-4 h-4 mr-1.5" />
-              Back to All Programs
-            </Link>
-          </div>
+    <>
+      <PageHero
+        crumbs={[{ label: 'Home', to: '/' }, { label: 'Programmes', to: '/programs' }, { label: program.shortTitle }]}
+        title={program.title}
+        intro={program.tagline}
+        hands={false}
+      >
+        <div className="flex flex-wrap justify-center gap-3">
+          <Button to={`/donate?programme=${program.slug}`} variant="sun">Support This Programme</Button>
+          <Button to="/partners#enquiry" variant="outline">Partner on It</Button>
+        </div>
+      </PageHero>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            
-            <div className="lg:col-span-7 space-y-6">
-              <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-coral-500/20 border border-coral-500/30 text-coral-300 text-xs font-bold uppercase tracking-wider">
-                <span>PILLAR {program.number}</span>
-              </div>
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight leading-tight">
-                {program.title}
-              </h1>
-              <p className="text-lg text-slate-300 leading-relaxed">
-                {program.tagline}
-              </p>
-              
-              <div className="pt-2 flex flex-wrap gap-4">
-                <Link
-                  to="/donate"
-                  className="px-6 py-3 rounded-xl bg-coral-500 hover:bg-coral-600 text-white font-bold text-sm shadow-md inline-flex items-center"
-                >
-                  <Heart className="w-4 h-4 mr-2 fill-current" />
-                  Support This Program
-                </Link>
-                <Link
-                  to="/partners"
-                  className="px-6 py-3 rounded-xl border border-slate-600 text-white hover:bg-navy-800 font-bold text-sm"
-                >
-                  Partner With IJF
-                </Link>
-              </div>
+      <section className="section bg-white" aria-labelledby="overview-title">
+        <div className="container-site grid gap-14 lg:grid-cols-[1.05fr_0.95fr] lg:gap-20">
+          <div className="relative">
+            <ImageReveal className="aspect-[4/3] bg-mist">
+              <Photo name={program.image} alt={program.imageAlt} sizes="(min-width:1024px) 48vw, 92vw" priority className="h-full" />
+            </ImageReveal>
+            <div className={`absolute -bottom-8 -right-3 grid h-32 w-32 place-items-center sm:-right-6 ${TONE[program.tone]}`}>
+              <Icon name={program.icon} className="h-24 w-24" />
             </div>
-
-            {/* Original Program Photography */}
-            <div className="lg:col-span-5">
-              <div className="rounded-3xl overflow-hidden shadow-2xl border-4 border-white">
-                <img
-                  src={program.image}
-                  alt={program.imageAlt}
-                  className="w-full h-80 sm:h-96 object-cover object-center"
-                />
-              </div>
-            </div>
-
           </div>
-
+          <Reveal>
+            <p className="eyebrow mb-4">Programme {program.number}</p>
+            <h2 id="overview-title" className="text-h2">Programme Overview</h2>
+            <p className="mt-6 text-lead">{program.description}</p>
+            <p className="mt-5 text-lead">{program.fullContent.overview}</p>
+            <div className="mt-8 border-l-4 border-sun bg-mist p-6">
+              <h3 className="text-xl">Why it matters</h3>
+              <p className="mt-2">{program.fullContent.whyItMatters}</p>
+            </div>
+          </Reveal>
         </div>
       </section>
 
-      {/* Program Details Content */}
-      <section className="py-20 lg:py-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-            
-            {/* Main Content Column */}
-            <div className="lg:col-span-8 space-y-10">
-              
-              {/* Overview Block */}
-              <div className="bg-white p-8 sm:p-10 rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
-                <h2 className="text-2xl font-bold text-navy-900 flex items-center">
-                  <Award className="w-6 h-6 text-coral-500 mr-2.5" />
-                  Program Overview
-                </h2>
-                <p className="text-slate-700 text-base sm:text-lg leading-relaxed">
-                  {program.fullContent.overview}
-                </p>
-              </div>
-
-              {/* Why It Matters Block */}
-              <div className="bg-white p-8 sm:p-10 rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
-                <h2 className="text-2xl font-bold text-navy-900 flex items-center">
-                  <Target className="w-6 h-6 text-amber-500 mr-2.5" />
-                  Why This Program Matters
-                </h2>
-                <p className="text-slate-700 text-base sm:text-lg leading-relaxed">
-                  {program.fullContent.whyItMatters}
-                </p>
-              </div>
-
-              {/* Key Activities Grid */}
-              <div className="bg-white p-8 sm:p-10 rounded-3xl border border-slate-200/80 shadow-sm space-y-6">
-                <h2 className="text-2xl font-bold text-navy-900">
-                  Key Program Activities
-                </h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {program.fullContent.keyActivities.map((act, index) => (
-                    <div key={index} className="flex items-start space-x-3 p-3.5 rounded-2xl bg-linen-100 border border-slate-200/60">
-                      <CheckCircle2 className="w-5 h-5 text-coral-500 mt-0.5 flex-shrink-0" />
-                      <span className="text-sm font-semibold text-navy-900 leading-snug">{act}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Expected Outcomes */}
-              <div className="bg-white p-8 sm:p-10 rounded-3xl border border-slate-200/80 shadow-sm space-y-6">
-                <h2 className="text-2xl font-bold text-navy-900">
-                  Expected Impact & Outcomes
-                </h2>
-                <ul className="space-y-3">
-                  {program.fullContent.expectedOutcomes.map((out, idx) => (
-                    <li key={idx} className="flex items-start space-x-3 text-slate-700 text-base">
-                      <span className="w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 font-bold text-xs flex items-center justify-center mt-0.5 flex-shrink-0">
-                        {idx + 1}
-                      </span>
-                      <span>{out}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-            </div>
-
-            {/* Sidebar Column */}
-            <div className="lg:col-span-4 space-y-8">
-              
-              {/* Target Beneficiaries Card */}
-              <div className="bg-navy-900 text-white p-8 rounded-3xl border border-navy-800 shadow-xl space-y-6">
-                <div className="flex items-center space-x-3">
-                  <div className="w-10 h-10 rounded-xl bg-coral-500/20 text-coral-400 flex items-center justify-center font-bold">
-                    <Users className="w-5 h-5" />
-                  </div>
-                  <h3 className="text-xl font-bold text-white">Target Beneficiaries</h3>
-                </div>
-
-                <ul className="space-y-3">
-                  {program.fullContent.targetBeneficiaries.map((ben, i) => (
-                    <li key={i} className="flex items-center space-x-2 text-sm text-slate-300">
-                      <span className="w-1.5 h-1.5 rounded-full bg-coral-500"></span>
-                      <span>{ben}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                <div className="pt-4 border-t border-navy-800">
-                  <Link
-                    to="/donate"
-                    className="w-full inline-flex items-center justify-center py-3.5 px-4 rounded-xl bg-coral-500 hover:bg-coral-600 text-white font-bold text-sm transition-colors text-center"
-                  >
-                    <Heart className="w-4 h-4 mr-2 fill-current" />
-                    Sponsor This Pillar
-                  </Link>
-                </div>
-              </div>
-
-            </div>
-
-          </div>
-
-          {/* Related Programs Switcher */}
-          <div className="mt-20 pt-16 border-t border-slate-200 space-y-8">
-            <h2 className="text-2xl font-bold text-navy-900">Explore Other Program Pillars</h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {relatedPrograms.map((rel) => (
-                <Link
-                  key={rel.id}
-                  to={`/programs/${rel.slug}`}
-                  className="bg-white p-6 rounded-2xl border border-slate-200 hover:shadow-md transition-all group flex items-center space-x-4"
-                >
-                  <img
-                    src={rel.image}
-                    alt={rel.title}
-                    className="w-16 h-16 rounded-xl object-cover"
-                  />
-                  <div className="flex-1 min-w-0">
-                    <span className="text-xs font-bold text-coral-500">Pillar {rel.number}</span>
-                    <h3 className="text-sm font-bold text-navy-900 group-hover:text-coral-500 transition-colors truncate">
-                      {rel.title}
-                    </h3>
-                  </div>
-                  <ArrowRight className="w-4 h-4 text-slate-400 group-hover:translate-x-1 transition-transform flex-shrink-0" />
-                </Link>
-              ))}
-            </div>
-          </div>
-
+      <section className="bg-white pb-[clamp(4.5rem,9vw,7.5rem)]" aria-label="Programme details">
+        <div className="container-site grid gap-5 lg:grid-cols-3">
+          <List title="Objectives" items={program.fullContent.expectedOutcomes} tone="bg-sky" />
+          <List title="Who It Serves" items={program.fullContent.targetBeneficiaries} tone="bg-sun-soft" />
+          <List title="Key Activities" items={program.fullContent.keyActivities} tone="bg-mint" />
         </div>
       </section>
 
-    </main>
+      <section className="section bg-mist" aria-labelledby="achievements-title">
+        <div className="container-site">
+          <h2 id="achievements-title" className="text-h2">What We Have Delivered</h2>
+          {activities.length ? (
+            <>
+              <Stagger className="mt-12 grid gap-5 md:grid-cols-2">
+                {activities.map((a) => (
+                  <motion.article key={a.id} variants={rise} className="border border-line bg-white p-7 sm:p-9">
+                    <p className="flex flex-wrap gap-x-5 gap-y-1 text-[0.95rem] text-ink-mute">
+                      <span className="inline-flex items-center gap-1.5"><CalendarDays className="h-4 w-4" aria-hidden /> {a.dateLabel}</span>
+                      <span className="inline-flex items-center gap-1.5"><MapPin className="h-4 w-4" aria-hidden /> {a.location}</span>
+                    </p>
+                    <h3 className="mt-4 text-[1.45rem]">{a.title}</h3>
+                    <p className="mt-3">{a.summary}</p>
+                    <ul className="mt-5 space-y-2 text-[0.97rem] text-ink">
+                      {a.details.map((d) => (
+                        <li key={d} className="flex gap-3"><span className="mt-2 h-1.5 w-1.5 shrink-0 bg-coral" aria-hidden />{d}</li>
+                      ))}
+                    </ul>
+                  </motion.article>
+                ))}
+              </Stagger>
+              {flyers.length > 0 && (
+                <div className="mt-14">
+                  <h3 className="text-2xl">From the programme archive</h3>
+                  <p className="mt-2 text-ink-mute">Original flyers published by the foundation. Select an image to enlarge it.</p>
+                  <Gallery items={flyers} fit="contain" className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" thumbClass="aspect-[4/3] border border-line bg-white p-3" />
+                </div>
+              )}
+            </>
+          ) : (
+            <p className="mt-6 max-w-2xl text-lead">
+              This programme is being developed. Reports of its activities will be published here as they take place.{' '}
+              <a href="/contact" className="font-semibold text-deep underline underline-offset-4">Contact us</a> to collaborate on it.
+            </p>
+          )}
+        </div>
+      </section>
+
+      <section className="section bg-white" aria-labelledby="related-title">
+        <div className="container-site">
+          <h2 id="related-title" className="text-h2">Related Programmes</h2>
+          <Stagger className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {related.map((p) => <ProgrammeTile key={p.slug} program={p} />)}
+          </Stagger>
+        </div>
+      </section>
+
+      <DonateBanner
+        title={`Support ${program.shortTitle}.`}
+        text="Your gift goes directly to this programme and the young people it serves."
+        primary={{ label: 'Support This Programme', to: `/donate?programme=${program.slug}` }}
+      />
+    </>
   );
 };
+
+export default ProgramDetailPage;
