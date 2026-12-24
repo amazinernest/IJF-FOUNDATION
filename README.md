@@ -1,8 +1,14 @@
-# Isaac Joseph-Fagbemi Foundation — Website
+# Isaac Joseph-Fagbemi Foundation
+
+Website for a Nigerian nonprofit that helps young people learn, lead and succeed. Includes online giving with Paystack. Designed and developed by [E65web Studio](https://www.e65web.com.ng/).
+
+**[Visit the live site](https://www.ijffoundation.org/)** | **[Read the case study](https://www.e65web.com.ng/work/ijf-foundation/)**
+
+[![Isaac Joseph-Fagbemi Foundation](https://raw.githubusercontent.com/amazinernest/e65web-studio/main/assets/work/ijf-1.webp)](https://www.ijffoundation.org/)
 
 The website of the **Isaac Joseph-Fagbemi Foundation (IJF Foundation)**, a Nigerian nonprofit empowering young people through education, leadership development, skills training and community initiatives.
 
-The visual design follows the structure and design language of the Zaidan *Home V2* nonprofit template (display typography, square-cornered controls, deep feature bands, pastel tiles, hand-drawn line illustrations). It has been adapted to the IJF brand: navy, coral and sun yellow, taken from the foundation's logo. All illustrations are original SVGs drawn for this site. No template assets or code were copied.
+The design uses the foundation's own colours of navy, coral and sun yellow, with original line illustrations drawn for this site.
 
 ## Tech stack
 
